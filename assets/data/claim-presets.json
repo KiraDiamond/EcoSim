@@ -24,7 +24,8 @@
       "Retrofitted Manufactory",
       "Road to Mine",
       "Ruined Houses",
-      "Southern Outpost"
+      "Southern Outpost",
+      "Volcanic Excavation"
     ]
   },
   "Fruma": {
@@ -257,7 +258,7 @@
       "Zhight Island"
     ]
   },
-  "Sky + Molten + Rodroc": {
+  "Sky": {
     "territories": [
       "Central Islands",
       "Aerial Descent",
@@ -281,6 +282,33 @@
       "Swamp Island",
       "Temple Island",
       "Wybel Island"
+    ]
+  },
+  "Sky + Molten": {
+    "include": [
+      "Sky"
+    ],
+    "territories": [
+      "Crater Descent",
+      "Dogun Ritual Site",
+      "Freezing Heights",
+      "Lava Lakes",
+      "Pyroclastic Flow",
+      "Dragonbone Graveyard"
+    ]
+  },
+  "Sky + Molten + Rodroc": {
+    "include": [
+      "Sky"
+    ],
+    "territories": [
+      "Rodoroc",
+      "Crater Descent",
+      "Dogun Ritual Site",
+      "Freezing Heights",
+      "Lava Lakes",
+      "Pyroclastic Flow",
+      "Dragonbone Graveyard"
     ]
   },
   "Canyon": {
