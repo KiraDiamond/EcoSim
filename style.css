@@ -229,26 +229,6 @@ aside input:focus::placeholder {
   opacity: 0;
 }
 
-.territory-search {
-  margin: 10px auto;
-  width: 90%;
-}
-
-.territory-search input,
-.territory-search button {
-  width: 100%;
-}
-
-.territory-search :focus-visible {
-  outline: 2px solid #fffacd;
-  outline-offset: 2px;
-}
-
-.territory-search small {
-  color: #fffacd;
-  display: block;
-}
-
 aside .view-switch {
   display: flex;
   gap: 5%;
@@ -284,6 +264,65 @@ main {
   box-sizing: border-box;
   margin-left: 15%;
   width: 85%;
+}
+
+.territory-search {
+  background-color: #584b3a;
+  color: #fffacd;
+  display: grid;
+  gap: 4px 8px;
+  grid-template-areas: 'field mode' 'hint status';
+  grid-template-columns: minmax(0, 1fr) minmax(10rem, max-content);
+  padding: 8px 12px;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.territory-search input,
+.territory-search button {
+  border: 1px solid #1d1905;
+  border-radius: 5px;
+  color: #1d1905;
+  font: inherit;
+  padding: 6px 10px;
+}
+
+.territory-search input {
+  background-color: #fffacd;
+  grid-area: field;
+  min-width: 0;
+}
+
+.territory-search button {
+  background-color: #77a18f;
+  cursor: pointer;
+  grid-area: mode;
+}
+
+.territory-search button:hover {
+  background-color: #91b6a5;
+}
+
+.territory-search :focus-visible {
+  outline: 2px solid #fffacd;
+  outline-offset: 2px;
+}
+
+#territorySearchHint {
+  grid-area: hint;
+}
+
+#territorySearchStatus {
+  grid-area: status;
+  text-align: right;
+}
+
+@media (max-width: 600px) {
+  .territory-search {
+    grid-template-areas: 'field field' 'mode status' 'hint hint';
+    grid-template-columns: auto minmax(0, 1fr);
+  }
 }
 
 #cards {
@@ -484,7 +523,12 @@ main {
 }
 
 body.map-mode main {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
   height: 100vh;
+}
+
+body.map-mode .territory-view {
   position: relative;
 }
 

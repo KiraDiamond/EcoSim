@@ -27,13 +27,6 @@
     <input id="addTerritory" placeholder="Add territory" type="text">
     <ul id="addTerritoryResults"></ul>
   </div>
-  <div class="territory-search" role="search" aria-label="Claim">
-    <input id="territorySearch" type="search" placeholder="Search territory names"
-           aria-label="Search territory names" aria-describedby="territorySearchHint" autocomplete="off">
-    <button id="territorySearchMode" type="button">Search by name</button>
-    <small id="territorySearchHint">Double-click the field or use the button to switch search modes.</small>
-    <small id="territorySearchStatus" role="status"></small>
-  </div>
   <button disabled id="editTerrs">Edit selected</button>
   <button disabled id="resetTerrs">Reset selected</button>
   <button disabled id="removeTerrs">Remove selected</button>
@@ -87,14 +80,23 @@
   </footer>
 </aside>
 <main>
-  <div id="cards">
-    <div class="tooltip total">
-      <h4>Loading...</h4>
-      <br>
-      <span class="gray">Please wait a second.</span>
-    </div>
+  <div class="territory-search" role="search" aria-label="Claim">
+    <input id="territorySearch" type="search" placeholder="Search territory names"
+           aria-label="Search territory names" aria-describedby="territorySearchHint" autocomplete="off">
+    <button id="territorySearchMode" type="button">Search by name</button>
+    <small id="territorySearchHint">Double-click the field or use the button to switch search modes.</small>
+    <small id="territorySearchStatus" role="status"></small>
   </div>
-  <div id="map"></div>
+  <div class="territory-view">
+    <div id="cards">
+      <div class="tooltip total">
+        <h4>Loading...</h4>
+        <br>
+        <span class="gray">Please wait a second.</span>
+      </div>
+    </div>
+    <div id="map"></div>
+  </div>
 </main>
 <div class="modal-wrapper modal-edit">
   <div class="modal">
