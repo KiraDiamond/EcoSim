@@ -116,6 +116,8 @@ createInputMenu('#addTerritory', '#addTerritoryResults', availableTerritories, t
 const claimPreset = document.querySelector('#claimPreset');
 const loadClaimPreset = document.querySelector('#loadClaimPreset');
 const claimPresetStatus = document.querySelector('#claimPresetStatus');
+const claimPresetWarning = document.querySelector('#claimPresetWarning');
+const claimPresetWarningTitle = document.querySelector('#claimPresetWarningTitle');
 for (const name of Object.keys(claimPresets)) {
   claimPreset.add(new Option(name, name));
 }
@@ -124,22 +126,34 @@ claimPreset.addEventListener('change', () => {
   claimPresetStatus.textContent = '';
 });
 loadClaimPreset.addEventListener('click', () => {
-  const presetName = claimPreset.value;
-  const {include = [], territories: presetTerritories = []} = claimPresets[presetName];
-  const names = [...new Set([...include.flatMap(name => claimPresets[name].territories), ...presetTerritories])];
   const hasEconomy = Object.values(territories).some(territory =>
     Object.values(territory.upgrades).some(level => level > 0) ||
     territory.baseTreasury !== currentBaseTreasury(territory.name));
-  if (hasEconomy && !confirm(`Load ${presetName}? This replaces your current claim and you’ll lose its territory upgrades and treasury settings.`)) {
+  if (hasEconomy) {
+    claimPresetWarningTitle.textContent = `Load ${claimPreset.value}?`;
+    claimPresetWarning.showModal();
     return;
   }
+  applyClaimPreset();
+});
+claimPresetWarning.querySelector('[value="cancel"]').addEventListener('click', () => claimPresetWarning.close());
+claimPresetWarning.querySelector('[value="replace"]').addEventListener('click', () => {
+  claimPresetWarning.close();
+  applyClaimPreset();
+});
+
+function applyClaimPreset() {
+  const {include = [], territories: presetTerritories = []} = claimPresets[claimPreset.value];
+  const names = [...new Set([...include.flatMap(name => claimPresets[name].territories), ...presetTerritories])];
   territorySearch.value = '';
   fromJSON({
     hq: names[0],
     territories: Object.fromEntries(names.map(name => [name, {}])),
   });
+  setView('cards');
+  window.scrollTo(0, 0);
   claimPresetStatus.textContent = `Loaded ${names.length} territories`;
-});
+}
 
 function addTerritories(territoryNames) {
   for (const territoryName of territoryNames) {

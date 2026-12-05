@@ -420,6 +420,48 @@ main {
   margin: 10px 0;
 }
 
+#claimPresetWarning {
+  border: 1px solid #1d1905;
+  border-radius: 6px;
+  box-sizing: border-box;
+  color: #1d1905;
+  margin: auto;
+  padding: 16px 20px;
+  width: min(27rem, calc(100% - 24px));
+}
+
+#claimPresetWarning::backdrop {
+  background-color: #0008;
+}
+
+.claim-preset-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 16px;
+}
+
+#claimPresetWarning button {
+  background-color: #fffacd;
+  border: 1px solid #1d1905;
+  border-radius: 5px;
+  color: #1d1905;
+  cursor: pointer;
+  font: inherit;
+  padding: 6px 12px;
+}
+
+#claimPresetWarning button[value='replace'] {
+  background-color: #781f1f;
+  color: white;
+}
+
+#claimPresetWarning button:focus-visible {
+  outline: 2px solid #fffacd;
+  outline-offset: 2px;
+}
+
 .modal h3,
 .modal ul {
   text-align: left;
