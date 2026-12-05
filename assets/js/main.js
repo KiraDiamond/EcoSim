@@ -743,9 +743,8 @@ closeSharedSetup.addEventListener('click', () => sharedSetupDialog.close());
 sharedSetupDialog.addEventListener('close', () => { pendingSharedSetup = null; });
 loadSharedSetup.addEventListener('click', () => {
   if (pendingSharedSetup === null) return;
-  territorySearch.value = '';
   fromJSON(pendingSharedSetup);
-  sharedSetupDialog.close();
+  location.reload();
 });
 
 async function readLegacySharedSetup(id) {
