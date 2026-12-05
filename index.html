@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <link href="assets/img/icon.png" rel="icon" type="image/png">
 <link href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet">
-<link href="style.css?v=instant-share" rel="stylesheet">
+<link href="style.css?v=ffa-queue" rel="stylesheet">
 <meta charset="utf-8">
 <meta content="width=device-width, initial-scale=1.0" name="viewport">
-<script defer src="assets/js/main.js?v=compact-share" type="module"></script>
+<script defer src="assets/js/main.js?v=ffa-queue" type="module"></script>
 <title>EcoSim | Wynncraft Economy Simulator</title>
 <aside>
   <br>
@@ -13,6 +13,7 @@
   <div class="view-switch">
     <button id="viewCards">Cards</button>
     <button id="viewMap">Map</button>
+    <button id="viewFfa">FFA</button>
   </div>
   <br>
   <h3>Territories</h3>
@@ -99,6 +100,31 @@
     </div>
     <div id="map"></div>
   </div>
+  <section id="ffa" hidden aria-labelledby="ffaTitle">
+    <header class="ffa-header">
+      <div>
+        <h1 id="ffaTitle">FFA queue costs</h1>
+        <p id="ffaClaim"></p>
+      </div>
+      <label>Foreign transit tax (%) <input id="ffaTax" type="number" min="0" max="100" step="any" value="5" required></label>
+    </header>
+    <p class="ffa-note">Estimated emerald costs use the cheapest route and the same tax for every foreign territory crossed. Totals assume your claim stays the same while you queue. <a href="https://wynncraft.wiki.gg/wiki/War#Queuing" target="_blank" rel="noopener">Queue rules</a></p>
+    <div id="ffaAreas"></div>
+    <template id="ffaAreaTemplate">
+      <article class="ffa-area">
+        <h2></h2>
+        <dl>
+          <div><dt>Per territory</dt><dd class="ffa-range"></dd></div>
+          <div><dt>Total to queue</dt><dd class="ffa-total"></dd></div>
+        </dl>
+        <p class="ffa-queue-status"></p>
+        <details>
+          <summary></summary>
+          <ul></ul>
+        </details>
+      </article>
+    </template>
+  </section>
 </main>
 <dialog id="claimPresets" class="modal" aria-labelledby="claimPresetsTitle">
   <h2 id="claimPresetsTitle">Claim presets</h2>

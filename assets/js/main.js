@@ -5,6 +5,7 @@ import {baseTreasuryFor, Territory} from './territory.js';
 import * as tooltips from './tooltips.js';
 import * as map from './map.js';
 import {encodeSharedSetup, decodeSharedSetup, validateSharedSetup} from './share.js?v=2';
+import {createFfaView} from './ffa.js';
 
 const LEGACY_SHARE_URL = 'https://script.google.com/macros/s/AKfycbxChZAQ2rNlbmSXK2JONfbWGLN_F97T7VWs9rSgHnozfHQOb2SUrM1qxzj7iSHuIST_/exec';
 
@@ -39,6 +40,8 @@ const hqDistances = {};
 const territories = {};
 const tributes = {'emeralds': 0, 'ore': 0, 'wood': 0, 'fish': 0, 'crops': 0};
 const selection = new Set();
+const ffaView = document.querySelector('#ffa');
+const refreshFfa = createFfaView(ffaView, () => ({owned: new Set(Object.keys(territories)), hq}));
 const territorySearch = document.querySelector('#territorySearch');
 const searchModeButton = document.querySelector('#territorySearchMode');
 const searchStatus = document.querySelector('#territorySearchStatus');
@@ -144,6 +147,7 @@ function addTerritories(territoryNames) {
 function updateTotal() {
   tooltips.updateTotal(territories, tributes);
   updateTerritorySearch();
+  if (!ffaView.hidden) refreshFfa();
 }
 
 function changeSearchMode() {
@@ -813,16 +817,25 @@ const mapCallbacks = {
 
 function setView(view) {
   document.body.classList.toggle('map-mode', view === 'map');
-  document.querySelector('#viewCards').classList.toggle('current', view !== 'map');
-  document.querySelector('#viewMap').classList.toggle('current', view === 'map');
+  document.body.classList.toggle('ffa-mode', view === 'ffa');
+  const viewButtons = {cards: '#viewCards', map: '#viewMap', ffa: '#viewFfa'};
+  for (const [name, selector] of Object.entries(viewButtons)) {
+    const button = document.querySelector(selector);
+    button.classList.toggle('current', name === view);
+    button.setAttribute('aria-pressed', String(name === view));
+  }
+  ffaView.hidden = view !== 'ffa';
   localStorage.setItem('view', view);
   if (view === 'map') {
     map.initMap(document.querySelector('#map'), mapCallbacks);
+  } else if (view === 'ffa') {
+    refreshFfa();
   }
 }
 
 document.querySelector('#viewCards').addEventListener('click', () => setView('cards'));
 document.querySelector('#viewMap').addEventListener('click', () => setView('map'));
+document.querySelector('#viewFfa').addEventListener('click', () => setView('ffa'));
 document.querySelector('#cards').addEventListener('click', event => {
   if (event.target.closest('.total h4')) {
     event.target.closest('.total').classList.toggle('collapsed');
