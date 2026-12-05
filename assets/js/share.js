@@ -1,9 +1,11 @@
-const SHARE_VERSION = '1.';
+import {packSetup, unpackSetup} from './share-format.js';
+
+const SHARE_VERSION = '2.';
 const MAX_ENCODED_LENGTH = 128_000;
 const MAX_SETUP_LENGTH = 512_000;
 
 export async function encodeSharedSetup(setup) {
-  const json = new Blob([JSON.stringify(setup)]);
+  const json = new Blob([JSON.stringify(packSetup(setup))]);
   const compressed = json.stream().pipeThrough(new CompressionStream('deflate'));
   const bytes = new Uint8Array(await new Response(compressed).arrayBuffer());
   const base64 = btoa(Array.from(bytes, byte => String.fromCharCode(byte)).join(''));
@@ -11,8 +13,9 @@ export async function encodeSharedSetup(setup) {
 }
 
 export async function decodeSharedSetup(encoded) {
-  const payload = encoded.slice(SHARE_VERSION.length);
-  if (!encoded.startsWith(SHARE_VERSION) || payload.length > MAX_ENCODED_LENGTH || !/^[A-Za-z0-9_-]+$/.test(payload)) {
+  const version = encoded.slice(0, 2);
+  const payload = encoded.slice(2);
+  if ((version !== '1.' && version !== SHARE_VERSION) || payload.length > MAX_ENCODED_LENGTH || !/^[A-Za-z0-9_-]+$/.test(payload)) {
     throw new Error('Invalid shared setup link');
   }
   const binary = atob(payload.replace(/-/g, '+').replace(/_/g, '/'));
@@ -30,7 +33,8 @@ export async function decodeSharedSetup(encoded) {
     }
     json += value;
   }
-  return validateSharedSetup(JSON.parse(json));
+  const setup = JSON.parse(json);
+  return validateSharedSetup(version === SHARE_VERSION ? unpackSetup(setup) : setup);
 }
 
 function isRecord(value) {

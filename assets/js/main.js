@@ -4,7 +4,7 @@ import upgradeData from '../data/upgrades.json' with {type: 'json'};
 import {baseTreasuryFor, Territory} from './territory.js';
 import * as tooltips from './tooltips.js';
 import * as map from './map.js';
-import {encodeSharedSetup, decodeSharedSetup, validateSharedSetup} from './share.js';
+import {encodeSharedSetup, decodeSharedSetup, validateSharedSetup} from './share.js?v=2';
 
 const LEGACY_SHARE_URL = 'https://script.google.com/macros/s/AKfycbxChZAQ2rNlbmSXK2JONfbWGLN_F97T7VWs9rSgHnozfHQOb2SUrM1qxzj7iSHuIST_/exec';
 
