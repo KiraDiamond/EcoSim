@@ -1,4 +1,5 @@
 import territoryData from '../data/territories.json' with {type: 'json'};
+import claimPresets from '../data/claim-presets.json' with {type: 'json'};
 import upgradeData from '../data/upgrades.json' with {type: 'json'};
 import {baseTreasuryFor, Territory} from './territory.js';
 import * as tooltips from './tooltips.js';
@@ -110,6 +111,27 @@ createInputMenu('#loadTerritories', '#loadTerritoriesResults', guilds, guild => 
 createInputMenu('#addTerritory', '#addTerritoryResults', availableTerritories, territoryName => {
   addTerritories([territoryName]);
   return 'Added!';
+});
+
+const claimPreset = document.querySelector('#claimPreset');
+const addClaimPreset = document.querySelector('#addClaimPreset');
+const claimPresetStatus = document.querySelector('#claimPresetStatus');
+for (const name of Object.keys(claimPresets)) {
+  claimPreset.add(new Option(name, name));
+}
+claimPreset.addEventListener('change', () => {
+  addClaimPreset.disabled = claimPreset.value === '';
+  claimPresetStatus.textContent = '';
+});
+addClaimPreset.addEventListener('click', () => {
+  const {include = [], territories: presetTerritories = []} = claimPresets[claimPreset.value];
+  const names = [...include.flatMap(name => claimPresets[name].territories), ...presetTerritories];
+  const missing = [...new Set(names)].filter(name => !(name in territories));
+  if (missing.length > 0) {
+    addTerritories(missing);
+  }
+  claimPresetStatus.textContent = missing.length === 0 ? 'Already in your claim' :
+    `Added ${missing.length} ${missing.length === 1 ? 'territory' : 'territories'}`;
 });
 
 function addTerritories(territoryNames) {

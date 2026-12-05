@@ -125,7 +125,8 @@ aside h3 {
 }
 
 aside button,
-aside input {
+aside input,
+aside select {
   background-color: #67917f;
   border: none;
   border-radius: 5px;
@@ -140,6 +141,19 @@ aside input {
   text-align: center;
   transition: background-color 0.1s, opacity 0.1s;
   width: 90%;
+}
+
+#claimPresetStatus:not(:empty) {
+  color: #fffacd;
+  display: block;
+  margin: 5px auto;
+  width: 90%;
+}
+
+#claimPreset:focus-visible,
+#addClaimPreset:focus-visible {
+  outline: 2px solid #fffacd;
+  outline-offset: 2px;
 }
 
 aside input:focus:hover {
