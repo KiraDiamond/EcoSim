@@ -114,24 +114,31 @@ createInputMenu('#addTerritory', '#addTerritoryResults', availableTerritories, t
 });
 
 const claimPreset = document.querySelector('#claimPreset');
-const addClaimPreset = document.querySelector('#addClaimPreset');
+const loadClaimPreset = document.querySelector('#loadClaimPreset');
 const claimPresetStatus = document.querySelector('#claimPresetStatus');
 for (const name of Object.keys(claimPresets)) {
   claimPreset.add(new Option(name, name));
 }
 claimPreset.addEventListener('change', () => {
-  addClaimPreset.disabled = claimPreset.value === '';
+  loadClaimPreset.disabled = claimPreset.value === '';
   claimPresetStatus.textContent = '';
 });
-addClaimPreset.addEventListener('click', () => {
-  const {include = [], territories: presetTerritories = []} = claimPresets[claimPreset.value];
-  const names = [...include.flatMap(name => claimPresets[name].territories), ...presetTerritories];
-  const missing = [...new Set(names)].filter(name => !(name in territories));
-  if (missing.length > 0) {
-    addTerritories(missing);
+loadClaimPreset.addEventListener('click', () => {
+  const presetName = claimPreset.value;
+  const {include = [], territories: presetTerritories = []} = claimPresets[presetName];
+  const names = [...new Set([...include.flatMap(name => claimPresets[name].territories), ...presetTerritories])];
+  const hasEconomy = Object.values(territories).some(territory =>
+    Object.values(territory.upgrades).some(level => level > 0) ||
+    territory.baseTreasury !== currentBaseTreasury(territory.name));
+  if (hasEconomy && !confirm(`Load ${presetName}? This replaces your current claim and you’ll lose its territory upgrades and treasury settings.`)) {
+    return;
   }
-  claimPresetStatus.textContent = missing.length === 0 ? 'Already in your claim' :
-    `Added ${missing.length} ${missing.length === 1 ? 'territory' : 'territories'}`;
+  territorySearch.value = '';
+  fromJSON({
+    hq: names[0],
+    territories: Object.fromEntries(names.map(name => [name, {}])),
+  });
+  claimPresetStatus.textContent = `Loaded ${names.length} territories`;
 });
 
 function addTerritories(territoryNames) {
