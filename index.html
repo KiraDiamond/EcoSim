@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <link href="assets/img/icon.png" rel="icon" type="image/png">
 <link href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet">
-<link href="style.css?v=claim-presets-screen" rel="stylesheet">
+<link href="style.css?v=instant-share" rel="stylesheet">
 <meta charset="utf-8">
 <meta content="width=device-width, initial-scale=1.0" name="viewport">
-<script defer src="assets/js/main.js?v=sky-variants" type="module"></script>
+<script defer src="assets/js/main.js?v=instant-share" type="module"></script>
 <title>EcoSim | Wynncraft Economy Simulator</title>
 <aside>
   <br>
@@ -73,7 +73,7 @@
   <button id="export">Export</button>
   <input hidden id="import-file" type="file">
   <button id="import">Import</button>
-  <button id="share">Share</button>
+  <button id="share" aria-haspopup="dialog">Share</button>
   <button id="clear">Clear Data</button>
   <br>
   <hr>
@@ -123,6 +123,23 @@
       <button id="confirmClaimPreset" type="button" aria-describedby="claimPresetWarning" disabled>Confirm</button>
     </div>
   </form>
+</dialog>
+<dialog id="shareDialog" class="modal file-dialog" aria-labelledby="shareTitle">
+  <h2 id="shareTitle">Share your economy</h2>
+  <input id="sharedLink" readonly aria-label="Share link" type="text">
+  <p id="shareStatus" role="status"></p>
+  <div class="claim-preset-actions">
+    <button id="closeShare" type="button">Close</button>
+    <button id="copyShare" type="button" disabled>Copy link</button>
+  </div>
+</dialog>
+<dialog id="sharedSetupDialog" class="modal file-dialog" aria-labelledby="sharedSetupTitle" aria-describedby="sharedSetupMessage">
+  <h2 id="sharedSetupTitle">Load shared economy?</h2>
+  <p id="sharedSetupMessage"></p>
+  <div class="claim-preset-actions">
+    <button id="closeSharedSetup" type="button" autofocus>Cancel</button>
+    <button id="loadSharedSetup" type="button">Load economy</button>
+  </div>
 </dialog>
 <div class="modal-wrapper modal-edit">
   <div class="modal">

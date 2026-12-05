@@ -418,7 +418,8 @@ main {
   margin: 10px 0;
 }
 
-#claimPresets {
+#claimPresets,
+.file-dialog {
   border: 1px solid #1d1905;
   border-radius: 6px;
   box-sizing: border-box;
@@ -430,7 +431,12 @@ main {
   width: min(44rem, calc(100% - 24px));
 }
 
-#claimPresets::backdrop {
+.file-dialog {
+  width: min(32rem, calc(100% - 24px));
+}
+
+#claimPresets::backdrop,
+.file-dialog::backdrop {
   background-color: #0008;
 }
 
@@ -487,7 +493,9 @@ main {
   margin-top: 16px;
 }
 
-#claimPresets button {
+#claimPresets button,
+.file-dialog button,
+#sharedLink {
   background-color: #fffacd;
   border: 1px solid #1d1905;
   border-radius: 5px;
@@ -497,17 +505,27 @@ main {
   padding: 6px 12px;
 }
 
-#confirmClaimPreset:not(:disabled) {
+#sharedLink {
+  box-sizing: border-box;
+  cursor: text;
+  width: 100%;
+}
+
+#confirmClaimPreset:not(:disabled),
+#copyShare:not(:disabled),
+#loadSharedSetup {
   background-color: #34584b;
   color: white;
 }
 
-#claimPresets button:disabled {
+#claimPresets button:disabled,
+.file-dialog button:disabled {
   cursor: not-allowed;
   opacity: 0.65;
 }
 
 #claimPresets button:focus-visible,
+.file-dialog :focus-visible,
 .claim-preset-options label:has(:focus-visible) {
   outline: 2px solid #fffacd;
   outline-offset: 2px;

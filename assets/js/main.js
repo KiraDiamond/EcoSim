@@ -4,8 +4,9 @@ import upgradeData from '../data/upgrades.json' with {type: 'json'};
 import {baseTreasuryFor, Territory} from './territory.js';
 import * as tooltips from './tooltips.js';
 import * as map from './map.js';
+import {encodeSharedSetup, decodeSharedSetup, validateSharedSetup} from './share.js';
 
-const SHARE_URL = 'https://script.google.com/macros/s/AKfycbxChZAQ2rNlbmSXK2JONfbWGLN_F97T7VWs9rSgHnozfHQOb2SUrM1qxzj7iSHuIST_/exec';
+const LEGACY_SHARE_URL = 'https://script.google.com/macros/s/AKfycbxChZAQ2rNlbmSXK2JONfbWGLN_F97T7VWs9rSgHnozfHQOb2SUrM1qxzj7iSHuIST_/exec';
 
 let apiData = {};
 const guilds = [];
@@ -58,27 +59,7 @@ territorySearch.addEventListener('input', updateTerritorySearch);
 territorySearch.addEventListener('dblclick', changeSearchMode);
 searchModeButton.addEventListener('click', changeSearchMode);
 
-const urlParams = new URLSearchParams(window.location.search);
-if (urlParams.has('id')) {
-  fetch(`${SHARE_URL}?id=${urlParams.get('id')}`)
-    .then(response => response.json())
-    .then(data => {
-      if (data !== null && (!hasSavedTerritories() ||
-          confirm('Load the shared setup?\nThis replaces the setup currently saved in your browser.'))) {
-        fromJSON(data);
-      } else {
-        loadSavedData();
-      }
-    })
-    .catch(error => {
-      console.error(error);
-      alert('The shared setup could not be loaded.');
-      loadSavedData();
-    });
-  window.history.replaceState({}, document.title, window.location.href.split('?')[0]);
-} else {
-  loadSavedData();
-}
+loadSavedData();
 
 function loadSavedData() {
   try {
@@ -86,14 +67,6 @@ function loadSavedData() {
   } catch (error) {
     console.error(error);
     alert('Your saved data could not be loaded completely.');
-  }
-}
-
-function hasSavedTerritories() {
-  try {
-    return Object.keys(JSON.parse(localStorage.getItem('territories')) ?? {}).length > 0;
-  } catch (error) {
-    return false;
   }
 }
 
@@ -686,24 +659,24 @@ function fromJSON(saveObject) {
   setHq(null);
   const unknownTerritories = [];
   for (const [territoryName, savedTerritory] of Object.entries(saveObject.territories ?? {})) {
-    if (!(territoryName in territoryData)) {
+    if (!Object.hasOwn(territoryData, territoryName)) {
       unknownTerritories.push(territoryName);
       continue;
     }
     addTerritory(territoryName, savedTerritory.treasury ?? null);
     for (const [upgradeName, upgradeValue] of Object.entries(savedTerritory.upgrades ?? {})) {
-      if (upgradeName in upgradeData) {
+      if (Object.hasOwn(upgradeData, upgradeName)) {
         const maxLevel = upgradeData[upgradeName].effects.length - 1;
         territories[territoryName].upgrades[upgradeName] = Math.max(0, Math.min(upgradeValue, maxLevel));
       }
     }
     territories[territoryName].update();
   }
-  if (saveObject.hq in territories) {
+  if (Object.hasOwn(territories, saveObject.hq)) {
     setHq(saveObject.hq);
   }
   Object.entries(saveObject.tributes ?? {}).forEach(([resource, amount]) => {
-    if (resource in tributes) {
+    if (Object.hasOwn(tributes, resource)) {
       tributes[resource] = amount;
       document.querySelector(`#${resource}Tributes`).value = amount;
     }
@@ -720,13 +693,104 @@ function fromJSON(saveObject) {
   }
 }
 
-document.querySelector('#share').addEventListener('click', () => {
-  fetch(SHARE_URL, {
-    body: JSON.stringify(toJSON()), headers: {'Content-Type': 'text/plain'}, method: 'POST',
-  })
-      .then(response => response.json())
-      .then(data => alert(`${window.location.href.split('?')[0]}?id=${data.id}`));
+const shareDialog = document.querySelector('#shareDialog');
+const sharedLink = document.querySelector('#sharedLink');
+const shareStatus = document.querySelector('#shareStatus');
+const copyShare = document.querySelector('#copyShare');
+let shareRequest = 0;
+
+document.querySelector('#share').addEventListener('click', async () => {
+  const request = ++shareRequest;
+  sharedLink.value = '';
+  shareStatus.textContent = '';
+  copyShare.disabled = true;
+  shareDialog.showModal();
+  try {
+    const encoded = await encodeSharedSetup(toJSON());
+    if (!shareDialog.open || request !== shareRequest) return;
+    const link = new URL(location.pathname, location.origin);
+    link.hash = `eco=${encoded}`;
+    sharedLink.value = link.href;
+    copyShare.disabled = false;
+    sharedLink.focus();
+    sharedLink.select();
+  } catch {
+    if (shareDialog.open && request === shareRequest) {
+      shareStatus.textContent = 'Could not create a share link. You can still export your economy as a file.';
+    }
+  }
 });
+document.querySelector('#closeShare').addEventListener('click', () => shareDialog.close());
+copyShare.addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(sharedLink.value);
+    shareStatus.textContent = 'Link copied.';
+  } catch {
+    sharedLink.focus();
+    sharedLink.select();
+    shareStatus.textContent = 'The link is selected. Copy it from the field above.';
+  }
+});
+
+const sharedSetupDialog = document.querySelector('#sharedSetupDialog');
+const sharedSetupTitle = document.querySelector('#sharedSetupTitle');
+const sharedSetupMessage = document.querySelector('#sharedSetupMessage');
+const closeSharedSetup = document.querySelector('#closeSharedSetup');
+const loadSharedSetup = document.querySelector('#loadSharedSetup');
+let pendingSharedSetup = null;
+
+closeSharedSetup.addEventListener('click', () => sharedSetupDialog.close());
+sharedSetupDialog.addEventListener('close', () => { pendingSharedSetup = null; });
+loadSharedSetup.addEventListener('click', () => {
+  if (pendingSharedSetup === null) return;
+  territorySearch.value = '';
+  fromJSON(pendingSharedSetup);
+  sharedSetupDialog.close();
+});
+
+async function readLegacySharedSetup(id) {
+  const url = new URL(LEGACY_SHARE_URL);
+  url.searchParams.set('id', id);
+  const response = await fetch(url, {signal: AbortSignal.timeout(10_000)});
+  if (!response.ok) throw new Error('Could not load the legacy share');
+  return validateSharedSetup(await response.json());
+}
+
+async function openSharedSetup() {
+  const link = new URL(location.href);
+  const encoded = new URLSearchParams(link.hash.slice(1)).get('eco');
+  const legacyId = link.searchParams.get('id');
+  if (encoded === null && legacyId === null) return;
+
+  let setup = null;
+  try {
+    setup = encoded !== null ? await decodeSharedSetup(encoded) : await readLegacySharedSetup(legacyId);
+    const names = Object.keys(setup.territories);
+    if (names.length > 0 && !names.some(name => Object.hasOwn(territoryData, name))) setup = null;
+  } catch {
+    // Keep the current claim if the link cannot be read.
+  }
+
+  if (location.href !== link.href) return;
+  if (encoded !== null) link.hash = '';
+  link.searchParams.delete('id');
+  history.replaceState(history.state, '', link);
+
+  if (setup !== null && Object.keys(territories).length === 0 && Object.values(tributes).every(amount => amount === 0)) {
+    if (sharedSetupDialog.open) sharedSetupDialog.close();
+    territorySearch.value = '';
+    fromJSON(setup);
+    return;
+  }
+
+  pendingSharedSetup = setup;
+  sharedSetupTitle.textContent = setup === null ? 'Could not open share link' : 'Load shared economy?';
+  sharedSetupMessage.textContent = setup === null ? 'This link could not be read. Your saved economy is unchanged.' :
+    'Loading this link replaces the economy currently saved in this browser.';
+  closeSharedSetup.textContent = setup === null ? 'Close' : 'Cancel';
+  loadSharedSetup.hidden = setup === null;
+  if (!sharedSetupDialog.open) sharedSetupDialog.showModal();
+}
 
 document.querySelector('#clear').addEventListener('click', () => {
   if (confirm('Warning!\nThis is going to reset everything you did on this page.')) {
@@ -766,3 +830,5 @@ document.querySelector('#cards').addEventListener('click', event => {
   }
 });
 setView(localStorage.getItem('view') ?? 'cards');
+window.addEventListener('hashchange', openSharedSetup);
+openSharedSetup();
