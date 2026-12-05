@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <link href="assets/img/icon.png" rel="icon" type="image/png">
 <link href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet">
-<link href="style.css?v=claim-preset-dialog" rel="stylesheet">
+<link href="style.css?v=claim-presets-screen" rel="stylesheet">
 <meta charset="utf-8">
 <meta content="width=device-width, initial-scale=1.0" name="viewport">
-<script defer src="assets/js/main.js?v=claim-preset-dialog" type="module"></script>
+<script defer src="assets/js/main.js?v=claim-presets-screen" type="module"></script>
 <title>EcoSim | Wynncraft Economy Simulator</title>
 <aside>
   <br>
@@ -22,11 +22,6 @@
     <input disabled id="loadTerritories" placeholder="Add from guild" type="text">
     <ul id="loadTerritoriesResults"></ul>
   </div>
-  <select id="claimPreset" aria-label="Claim preset">
-    <option value="">Choose a claim preset</option>
-  </select>
-  <button disabled id="loadClaimPreset" type="button">Load preset</button>
-  <small id="claimPresetStatus" role="status"></small>
   <div class="selection-wrapper">
     <label for="addTerritory"></label>
     <input id="addTerritory" placeholder="Add territory" type="text">
@@ -35,6 +30,8 @@
   <button disabled id="editTerrs">Edit selected</button>
   <button disabled id="resetTerrs">Reset selected</button>
   <button disabled id="removeTerrs">Remove selected</button>
+  <button id="openClaimPresets" type="button" aria-haspopup="dialog">Presets</button>
+  <small id="claimPresetStatus" role="status"></small>
   <br>
   <h3>General</h3>
   <hr>
@@ -103,14 +100,29 @@
     <div id="map"></div>
   </div>
 </main>
-<dialog id="claimPresetWarning" class="modal" aria-labelledby="claimPresetWarningTitle"
-        aria-describedby="claimPresetWarningText">
-  <h2 id="claimPresetWarningTitle">Replace your claim?</h2>
-  <p id="claimPresetWarningText">Loading this preset replaces your current claim. You’ll lose its territory upgrades and treasury settings.</p>
-  <div class="claim-preset-actions">
-    <button type="button" value="cancel" autofocus>Cancel</button>
-    <button type="button" value="replace">Replace claim</button>
-  </div>
+<dialog id="claimPresets" class="modal" aria-labelledby="claimPresetsTitle">
+  <h2 id="claimPresetsTitle">Claim presets</h2>
+  <form id="claimPresetForm">
+    <fieldset>
+      <legend>Claim</legend>
+      <div id="claimPresetOptions" class="claim-preset-options"></div>
+    </fieldset>
+    <fieldset>
+      <legend>Treasury</legend>
+      <div class="claim-preset-options treasury-options">
+        <label><input type="radio" name="treasury" value="0"> VLow</label>
+        <label><input type="radio" name="treasury" value="0.1"> Low</label>
+        <label><input type="radio" name="treasury" value="0.2"> Med</label>
+        <label><input type="radio" name="treasury" value="0.25"> High</label>
+        <label><input type="radio" name="treasury" value="0.3"> VHigh</label>
+      </div>
+    </fieldset>
+    <p id="claimPresetWarning" hidden>This replaces your current claim. You’ll lose its territory upgrades and treasury settings.</p>
+    <div class="claim-preset-actions">
+      <button id="cancelClaimPreset" type="button">Cancel</button>
+      <button id="confirmClaimPreset" type="button" aria-describedby="claimPresetWarning" disabled>Confirm</button>
+    </div>
+  </form>
 </dialog>
 <div class="modal-wrapper modal-edit">
   <div class="modal">

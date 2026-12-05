@@ -113,42 +113,46 @@ createInputMenu('#addTerritory', '#addTerritoryResults', availableTerritories, t
   return 'Added!';
 });
 
-const claimPreset = document.querySelector('#claimPreset');
-const loadClaimPreset = document.querySelector('#loadClaimPreset');
+const claimPresetsDialog = document.querySelector('#claimPresets');
+const claimPresetForm = document.querySelector('#claimPresetForm');
+const claimPresetOptions = document.querySelector('#claimPresetOptions');
+const confirmClaimPreset = document.querySelector('#confirmClaimPreset');
 const claimPresetStatus = document.querySelector('#claimPresetStatus');
 const claimPresetWarning = document.querySelector('#claimPresetWarning');
-const claimPresetWarningTitle = document.querySelector('#claimPresetWarningTitle');
 for (const name of Object.keys(claimPresets)) {
-  claimPreset.add(new Option(name, name));
+  const label = document.createElement('label');
+  const input = document.createElement('input');
+  input.type = 'radio';
+  input.name = 'claim';
+  input.value = name;
+  label.append(input, name);
+  claimPresetOptions.appendChild(label);
 }
-claimPreset.addEventListener('change', () => {
-  loadClaimPreset.disabled = claimPreset.value === '';
-  claimPresetStatus.textContent = '';
-});
-loadClaimPreset.addEventListener('click', () => {
-  const hasEconomy = Object.values(territories).some(territory =>
+const {claim: presetClaim, treasury: presetTreasury} = claimPresetForm.elements;
+document.querySelector('#openClaimPresets').addEventListener('click', () => {
+  claimPresetForm.reset();
+  confirmClaimPreset.disabled = true;
+  claimPresetWarning.hidden = !Object.values(territories).some(territory =>
     Object.values(territory.upgrades).some(level => level > 0) ||
     territory.baseTreasury !== currentBaseTreasury(territory.name));
-  if (hasEconomy) {
-    claimPresetWarningTitle.textContent = `Load ${claimPreset.value}?`;
-    claimPresetWarning.showModal();
-    return;
-  }
-  applyClaimPreset();
+  claimPresetsDialog.showModal();
 });
-claimPresetWarning.querySelector('[value="cancel"]').addEventListener('click', () => claimPresetWarning.close());
-claimPresetWarning.querySelector('[value="replace"]').addEventListener('click', () => {
-  claimPresetWarning.close();
-  applyClaimPreset();
+claimPresetForm.addEventListener('change', () => {
+  confirmClaimPreset.disabled = presetClaim.value === '' || presetTreasury.value === '';
+});
+document.querySelector('#cancelClaimPreset').addEventListener('click', () => claimPresetsDialog.close());
+confirmClaimPreset.addEventListener('click', () => {
+  applyClaimPreset(presetClaim.value, Number(presetTreasury.value));
+  claimPresetsDialog.close();
 });
 
-function applyClaimPreset() {
-  const {include = [], territories: presetTerritories = []} = claimPresets[claimPreset.value];
+function applyClaimPreset(presetName, treasury) {
+  const {include = [], territories: presetTerritories = []} = claimPresets[presetName];
   const names = [...new Set([...include.flatMap(name => claimPresets[name].territories), ...presetTerritories])];
   territorySearch.value = '';
   fromJSON({
     hq: names[0],
-    territories: Object.fromEntries(names.map(name => [name, {}])),
+    territories: Object.fromEntries(names.map(name => [name, {treasury}])),
   });
   setView('cards');
   window.scrollTo(0, 0);

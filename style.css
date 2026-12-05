@@ -125,8 +125,7 @@ aside h3 {
 }
 
 aside button,
-aside input,
-aside select {
+aside input {
   background-color: #67917f;
   border: none;
   border-radius: 5px;
@@ -150,8 +149,7 @@ aside select {
   width: 90%;
 }
 
-#claimPreset:focus-visible,
-#loadClaimPreset:focus-visible {
+#openClaimPresets:focus-visible {
   outline: 2px solid #fffacd;
   outline-offset: 2px;
 }
@@ -420,29 +418,76 @@ main {
   margin: 10px 0;
 }
 
-#claimPresetWarning {
+#claimPresets {
   border: 1px solid #1d1905;
   border-radius: 6px;
   box-sizing: border-box;
   color: #1d1905;
   margin: auto;
   padding: 16px 20px;
-  width: min(27rem, calc(100% - 24px));
+  max-height: calc(100% - 24px);
+  overflow: auto;
+  width: min(44rem, calc(100% - 24px));
 }
 
-#claimPresetWarning::backdrop {
+#claimPresets::backdrop {
   background-color: #0008;
+}
+
+#claimPresetForm fieldset {
+  border: 0;
+  margin: 8px 0 16px;
+  min-width: 0;
+  text-align: left;
+}
+
+#claimPresetForm legend {
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.claim-preset-options {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+}
+
+.claim-preset-options.treasury-options {
+  grid-template-columns: repeat(auto-fit, minmax(5rem, 1fr));
+}
+
+.claim-preset-options label {
+  align-items: center;
+  background-color: #e4d2ad;
+  border: 1px solid #5c4c34;
+  border-radius: 5px;
+  cursor: pointer;
+  display: flex;
+  gap: 6px;
+  padding: 8px;
+}
+
+.claim-preset-options label:has(:checked) {
+  background-color: #fffacd;
+  border-color: #1d1905;
+}
+
+#claimPresetWarning {
+  background-color: #fff0ce;
+  border-left: 4px solid #781f1f;
+  padding: 8px 10px;
+  text-align: left;
 }
 
 .claim-preset-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  justify-content: center;
+  justify-content: flex-end;
   margin-top: 16px;
 }
 
-#claimPresetWarning button {
+#claimPresets button {
   background-color: #fffacd;
   border: 1px solid #1d1905;
   border-radius: 5px;
@@ -452,12 +497,18 @@ main {
   padding: 6px 12px;
 }
 
-#claimPresetWarning button[value='replace'] {
-  background-color: #781f1f;
+#confirmClaimPreset:not(:disabled) {
+  background-color: #34584b;
   color: white;
 }
 
-#claimPresetWarning button:focus-visible {
+#claimPresets button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+#claimPresets button:focus-visible,
+.claim-preset-options label:has(:focus-visible) {
   outline: 2px solid #fffacd;
   outline-offset: 2px;
 }
