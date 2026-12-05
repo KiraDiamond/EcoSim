@@ -229,6 +229,26 @@ aside input:focus::placeholder {
   opacity: 0;
 }
 
+.territory-search {
+  margin: 10px auto;
+  width: 90%;
+}
+
+.territory-search input,
+.territory-search button {
+  width: 100%;
+}
+
+.territory-search :focus-visible {
+  outline: 2px solid #fffacd;
+  outline-offset: 2px;
+}
+
+.territory-search small {
+  color: #fffacd;
+  display: block;
+}
+
 aside .view-switch {
   display: flex;
   gap: 5%;

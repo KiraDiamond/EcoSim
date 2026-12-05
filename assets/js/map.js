@@ -193,7 +193,8 @@ function fillOf(name) {
 }
 
 function isVisible(name) {
-  return modes.territories !== 'managed' || Boolean(callbacks.getTerritory(name));
+  return callbacks.matchesTerritorySearch(name) &&
+      (modes.territories !== 'managed' || Boolean(callbacks.getTerritory(name)));
 }
 
 function createPatterns() {
@@ -548,7 +549,9 @@ function findHqPath(name) {
 
 function styleRoute(route) {
   const endpoints = [route.from, route.to];
-  if (hqPath.has(route)) {
+  if (!endpoints.every(callbacks.matchesTerritorySearch)) {
+    route.line.setStyle({opacity: 0});
+  } else if (hqPath.has(route)) {
     route.line.setStyle({color: HQ_PATH_COLOR, opacity: 1, weight: 3});
   } else if (!endpoints.every(isVisible)) {
     route.line.setStyle({opacity: 0});

@@ -37,6 +37,25 @@ const hqDistances = {};
 const territories = {};
 const tributes = {'emeralds': 0, 'ore': 0, 'wood': 0, 'fish': 0, 'crops': 0};
 const selection = new Set();
+const territorySearch = document.querySelector('#territorySearch');
+const searchModeButton = document.querySelector('#territorySearchMode');
+const searchStatus = document.querySelector('#territorySearchStatus');
+const searchModes = [
+  {label: 'name', placeholder: 'Search territory names',
+    matches: (territory, query) => territory.name.toLowerCase().includes(query)},
+  {label: 'buff', placeholder: 'Search active buffs',
+    matches: (territory, query) => Object.entries(territory.upgrades).some(([key, level]) =>
+      level > 0 && upgradeData[key].name.toLowerCase().includes(query))},
+  {label: 'resource', placeholder: 'Search produced resources',
+    matches: (territory, query) => Object.entries(territory.production).some(([resource, amount]) =>
+      amount > 0 && resource.includes(query))},
+];
+let searchMode = 0;
+let searchMatches = null;
+
+territorySearch.addEventListener('input', updateTerritorySearch);
+territorySearch.addEventListener('dblclick', changeSearchMode);
+searchModeButton.addEventListener('click', changeSearchMode);
 
 const urlParams = new URLSearchParams(window.location.search);
 if (urlParams.has('id')) {
@@ -104,6 +123,47 @@ function addTerritories(territoryNames) {
 
 function updateTotal() {
   tooltips.updateTotal(territories, tributes);
+  updateTerritorySearch();
+}
+
+function changeSearchMode() {
+  searchMode = (searchMode + 1) % searchModes.length;
+  const {label, placeholder} = searchModes[searchMode];
+  searchModeButton.textContent = `Search by ${label}`;
+  territorySearch.placeholder = placeholder;
+  territorySearch.setAttribute('aria-label', placeholder);
+  territorySearch.focus();
+  territorySearch.select();
+  updateTerritorySearch();
+}
+
+function matchesTerritorySearch(name) {
+  return searchMatches === null || searchMatches.has(name);
+}
+
+function updateTerritorySearch() {
+  const query = territorySearch.value.trim().toLowerCase();
+  const matches = searchModes[searchMode].matches;
+  searchMatches = query === '' ? null : new Set(Object.values(territories)
+      .filter(territory => matches(territory, query)).map(territory => territory.name));
+  for (const card of document.querySelectorAll('#cards [data-name]')) {
+    card.hidden = !matchesTerritorySearch(card.dataset.name);
+  }
+  if (searchMatches === null) {
+    searchStatus.textContent = '';
+  } else {
+    const count = searchMatches.size;
+    searchStatus.textContent = count === 0 ? 'No matching territories' : `${count} of ${Object.keys(territories).length} territories`;
+  }
+  const previousSize = selection.size;
+  for (const name of selection) {
+    if (!matchesTerritorySearch(name)) {
+      selection.delete(name);
+    }
+  }
+  if (selection.size !== previousSize) {
+    renderSelection();
+  }
   map.refresh();
 }
 
@@ -465,7 +525,9 @@ document.addEventListener('click', event => {
 });
 
 document.querySelector('#selectAll').addEventListener('click', () => {
-  Object.keys(territories).forEach(territoryName => selection.add(territoryName));
+  for (const name of searchMatches ?? Object.keys(territories)) {
+    selection.add(name);
+  }
   renderSelection();
 });
 
@@ -630,6 +692,7 @@ document.querySelector('aside footer span').addEventListener('click', createModa
 
 const mapCallbacks = {
   getTerritory: territoryName => territories[territoryName],
+  matchesTerritorySearch,
   isSelected: territoryName => selection.has(territoryName),
   getHq: () => hq,
   getHqDistance: territoryName => hq === null ? null : hqDistances[territoryName] ?? 'Not connected',
