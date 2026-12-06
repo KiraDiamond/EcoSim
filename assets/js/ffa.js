@@ -4,9 +4,9 @@ import ffaTerritories from '../data/ffa-territories.json' with {type: 'json'};
 const areaLabels = new Map([
   ['Lutho', 'Lutho FFA'],
   ['Troms Lake', 'Troms FFA'],
-  ['Nexus of Light', 'Nexus of Light FFA'],
-  ['Mycelial Expanse', 'Mycelial Expanse FFA'],
-  ['Big Mushroom Cave', 'Big Mushroom Cave FFA'],
+  ['Nexus of Light', 'RoL FFA'],
+  ['Mycelial Expanse', 'Light Forrest FFA'],
+  ['Big Mushroom Cave', 'Waterfall FFA'],
 ]);
 
 function groupAreas() {
