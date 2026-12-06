@@ -269,7 +269,7 @@ function createTerritories() {
       L.DomEvent.stopPropagation(event);
       if (callbacks.getTerritory(name)) {
         callbacks.onToggleSelect(name);
-      } else {
+      } else if (!callbacks.isApplyingLoadout()) {
         const wasPicked = picked.has(name);
         picked.clear();
         if (!wasPicked) {
@@ -280,6 +280,7 @@ function createTerritories() {
     });
     rectangle.on('dblclick', event => {
       L.DomEvent.stopPropagation(event);
+      if (callbacks.isApplyingLoadout()) return;
       if (callbacks.getTerritory(name)) {
         callbacks.onEdit(name);
       } else {

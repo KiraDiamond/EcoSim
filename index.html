@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <link href="assets/img/icon.png" rel="icon" type="image/png">
 <link href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet">
-<link href="style.css?v=territory-loadouts" rel="stylesheet">
+<link href="style.css?v=loadout-slots" rel="stylesheet">
 <meta charset="utf-8">
 <meta content="width=device-width, initial-scale=1.0" name="viewport">
-<script defer src="assets/js/main.js?v=territory-loadouts" type="module"></script>
+<script defer src="assets/js/main.js?v=loadout-slots" type="module"></script>
 <title>EcoSim | Wynncraft Economy Simulator</title>
 <aside>
   <br>
@@ -101,6 +101,14 @@
       </div>
     </div>
     <div id="map"></div>
+    <section id="loadoutApplyBar" hidden aria-label="Apply territory loadout">
+      <div>
+        <strong id="activeLoadoutName"></strong>
+        <small id="loadoutSelectionCount" aria-live="polite"></small>
+      </div>
+      <button id="cancelLoadoutApply" type="button" title="Cancel loadout" aria-label="Cancel loadout">×</button>
+      <button id="applyLoadout" type="button" title="Apply to selected territories" aria-label="Apply to selected territories">✓</button>
+    </section>
   </div>
   <section id="ffa" hidden aria-labelledby="ffaTitle">
     <header class="ffa-header">
@@ -155,20 +163,10 @@
 <dialog id="loadouts" class="modal file-dialog" aria-labelledby="loadoutsTitle">
   <h2 id="loadoutsTitle">Territory loadouts</h2>
   <div id="loadoutLibrary">
-    <label for="savedLoadout">Saved loadout</label>
-    <select id="savedLoadout" autofocus></select>
-    <p id="loadoutDescription" hidden></p>
-    <p id="loadoutCost"></p>
-    <p id="loadoutTarget"></p>
-    <div class="loadout-actions">
-      <button id="newLoadout" type="button">New loadout</button>
-      <button id="copyTerritoryLoadout" type="button">Copy selected territory</button>
-      <button id="editLoadout" type="button">Edit</button>
-      <button id="deleteLoadout" type="button">Delete</button>
-    </div>
+    <ul id="loadoutSlots" aria-label="Loadout slots"></ul>
+    <p>Choose an empty slot to create a loadout. Choose a paper to use it, or right-click or press Shift+Enter to edit it.</p>
     <div class="claim-preset-actions">
       <button id="closeLoadouts" type="button">Close</button>
-      <button id="applyLoadout" type="button" aria-describedby="loadoutTarget">Apply to selected</button>
     </div>
   </div>
   <form id="loadoutEditor" hidden>
@@ -181,6 +179,7 @@
     <p id="loadoutControls">Left-click to increase, right-click to decrease, or use the up and down arrow keys. Hold Shift for larger steps.</p>
     <p id="loadoutDraftCost" aria-live="polite"></p>
     <div class="claim-preset-actions">
+      <button id="copyTerritoryLoadout" type="button" hidden>Copy selected territory</button>
       <button id="cancelLoadoutEdit" type="button">Cancel</button>
       <button id="saveLoadout" type="submit">Save loadout</button>
     </div>
