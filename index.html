@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <link href="assets/img/icon.png" rel="icon" type="image/png">
 <link href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet">
-<link href="style.css?v=ffa-queue" rel="stylesheet">
+<link href="style.css?v=territory-loadouts" rel="stylesheet">
 <meta charset="utf-8">
 <meta content="width=device-width, initial-scale=1.0" name="viewport">
-<script defer src="assets/js/main.js?v=ffa-queue" type="module"></script>
+<script defer src="assets/js/main.js?v=territory-loadouts" type="module"></script>
 <title>EcoSim | Wynncraft Economy Simulator</title>
 <aside>
   <br>
@@ -33,6 +33,8 @@
   <button disabled id="removeTerrs">Remove selected</button>
   <button id="openClaimPresets" type="button" aria-haspopup="dialog">Presets</button>
   <small id="claimPresetStatus" role="status"></small>
+  <button id="openLoadouts" type="button" aria-haspopup="dialog">Loadouts</button>
+  <small id="loadoutApplied" role="status"></small>
   <br>
   <h3>General</h3>
   <hr>
@@ -150,6 +152,41 @@
     </div>
   </form>
 </dialog>
+<dialog id="loadouts" class="modal file-dialog" aria-labelledby="loadoutsTitle">
+  <h2 id="loadoutsTitle">Territory loadouts</h2>
+  <div id="loadoutLibrary">
+    <label for="savedLoadout">Saved loadout</label>
+    <select id="savedLoadout" autofocus></select>
+    <p id="loadoutDescription" hidden></p>
+    <p id="loadoutCost"></p>
+    <p id="loadoutTarget"></p>
+    <div class="loadout-actions">
+      <button id="newLoadout" type="button">New loadout</button>
+      <button id="copyTerritoryLoadout" type="button">Copy selected territory</button>
+      <button id="editLoadout" type="button">Edit</button>
+      <button id="deleteLoadout" type="button">Delete</button>
+    </div>
+    <div class="claim-preset-actions">
+      <button id="closeLoadouts" type="button">Close</button>
+      <button id="applyLoadout" type="button" aria-describedby="loadoutTarget">Apply to selected</button>
+    </div>
+  </div>
+  <form id="loadoutEditor" hidden>
+    <label for="loadoutName">Name</label>
+    <input id="loadoutName" required maxlength="60">
+    <label for="loadoutNotes">Description (optional)</label>
+    <textarea id="loadoutNotes" rows="2" maxlength="200"></textarea>
+    <h3 id="loadoutLevelsTitle">Upgrades and Bonuses</h3>
+    <div id="loadoutLevels" role="group" aria-labelledby="loadoutLevelsTitle" aria-describedby="loadoutControls"></div>
+    <p id="loadoutControls">Left-click to increase, right-click to decrease, or use the up and down arrow keys. Hold Shift for larger steps.</p>
+    <p id="loadoutDraftCost" aria-live="polite"></p>
+    <div class="claim-preset-actions">
+      <button id="cancelLoadoutEdit" type="button">Cancel</button>
+      <button id="saveLoadout" type="submit">Save loadout</button>
+    </div>
+  </form>
+  <p id="loadoutStatus" role="status"></p>
+</dialog>
 <dialog id="shareDialog" class="modal file-dialog" aria-labelledby="shareTitle">
   <h2 id="shareTitle">Share your economy</h2>
   <input id="sharedLink" readonly aria-label="Share link" type="text">
@@ -173,6 +210,15 @@
       <span class="close">&times;</span>
       <h2>Upgrades and Bonuses for selected territories <span data-value="selection"></span></h2>
     </section>
+    <div id="territoryUpgradeLevels"></div>
+    <section>
+      <p>Left- or right-click a slot to change the upgrade on the selected territories. Hold shift for larger steps.
+      <p>If you have selected territories with different upgrade values, the lowest respective value is displayed here;
+        <br>the same upgrade value is set for all selected territories as soon as you increase or decrease it.
+    </section>
+  </div>
+</div>
+<template id="upgradeGrid">
     <section class="upgrades bright-bg">
       <ul>
         <li><img alt="Damage" src="assets/img/upgrades/damage.png"><span>0</span>
@@ -204,13 +250,7 @@
         <li><img alt="Emerald Rate" src="assets/img/upgrades/emerald_rate.png"><span>0</span>
       </ul>
     </section>
-    <section>
-      <p>Left- or right-click a slot to change the upgrade on the selected territories. Hold shift for larger steps.
-      <p>If you have selected territories with different upgrade values, the lowest respective value is displayed here;
-        <br>the same upgrade value is set for all selected territories as soon as you increase or decrease it.
-    </section>
-  </div>
-</div>
+</template>
 <div class="modal-wrapper modal-tributes">
   <div class="modal">
     <section>
