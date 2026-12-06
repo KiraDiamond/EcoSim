@@ -361,7 +361,7 @@ main {
   background-color: #222;
   border-color: #222;
   opacity: 0.9;
-  outline-color: #4c277f;
+  outline-color: #f55;
 }
 
 /* Modal */
@@ -1111,7 +1111,12 @@ body.map-mode #cards .total.collapsed > :not(h4) {
 }
 
 #map .territory-label.selected .label-name {
-  color: #f5f;
+  color: #f55;
+}
+
+#map .label-emerald {
+  font-size: 2em;
+  line-height: 1;
 }
 
 #map .territory-label img {
