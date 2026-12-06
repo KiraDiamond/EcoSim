@@ -3,7 +3,7 @@ import claimPresets from '../data/claim-presets.json?v=sky-variants' with {type:
 import upgradeData from '../data/upgrades.json' with {type: 'json'};
 import {baseTreasuryFor, Territory} from './territory.js?v=loadouts';
 import * as tooltips from './tooltips.js';
-import * as map from './map.js?v=loadout-slots';
+import * as map from './map.js?v=city-styling';
 import {encodeSharedSetup, decodeSharedSetup, validateSharedSetup} from './share.js?v=2';
 import {createFfaView} from './ffa.js';
 import {initLoadouts} from './loadouts.js?v=slots';

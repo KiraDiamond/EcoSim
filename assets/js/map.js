@@ -6,7 +6,7 @@ import * as tooltips from './tooltips.js';
 const WORLD_BOUNDS = [[1, -2560], [6912, 2048]];
 const OVERSCROLL = 0.75;
 const RESOURCE_COLORS = {'emeralds': '#5f5', 'ore': '#ddd', 'wood': '#fa0', 'fish': '#5ff', 'crops': '#ff5'};
-const SELECTED_COLOR = '#f5f';
+const SELECTED_COLOR = '#f55';
 const HQ_PATH_COLOR = '#fa0';
 const DIFFICULTY_COLORS = {
   'Very Low': '#5f5', 'Low': '#0a0', 'Medium': '#ff5', 'High': '#f55', 'Very High': '#a00',
@@ -171,12 +171,10 @@ function centerOf(name) {
 
 function colorsOf(name) {
   const resources = territoryData[name].resources;
+  if (resources.emeralds > 9000) return [RESOURCE_COLORS.emeralds];
   const colors = ['ore', 'wood', 'fish', 'crops'].filter(resource => resources[resource] > 0)
       .map(resource => RESOURCE_COLORS[resource]);
-  if (resources.emeralds > 9000 || colors.length === 0) {
-    colors.unshift(RESOURCE_COLORS.emeralds);
-  }
-  return colors;
+  return colors.length ? colors : [RESOURCE_COLORS.emeralds];
 }
 
 function patternId(colors) {
@@ -573,7 +571,7 @@ function resourceIcons(name) {
   const resources = territoryData[name].resources;
   const icons = [];
   if (resources.emeralds > 9000) {
-    icons.push('<span class="green">✦</span>');
+    icons.push('<span class="green label-emerald">✦</span>');
   }
   for (const resource of ['ore', 'wood', 'fish', 'crops']) {
     const count = resources[resource] >= 7200 ? 2 : resources[resource] > 0 ? 1 : 0;
