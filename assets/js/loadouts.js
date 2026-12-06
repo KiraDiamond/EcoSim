@@ -3,6 +3,7 @@ import {upgradeCostFor} from './territory.js?v=loadouts';
 import {createUpgradeGrid} from './upgrade-grid.js';
 
 const storageKey = 'territoryLoadouts';
+const slotCount = 14;
 const upgrades = Object.entries(upgradeData);
 const resources = ['emeralds', 'ore', 'wood', 'fish', 'crops'];
 
@@ -11,50 +12,115 @@ function costSummary(levels) {
     `${upgradeCostFor(levels, resource).toLocaleString()} ${resource}`).join(' · ');
 }
 
-export function initLoadouts(getSelected, applyUpgrades) {
+export function initLoadouts({getSelected, startPicking, applyUpgrades}) {
   const dialog = document.querySelector('#loadouts');
   const find = id => dialog.querySelector('#' + id);
   const library = find('loadoutLibrary');
-  const picker = find('savedLoadout');
+  const slots = find('loadoutSlots');
   const editor = find('loadoutEditor');
   const name = find('loadoutName');
   const notes = find('loadoutNotes');
   const status = find('loadoutStatus');
   const copyButton = find('copyTerritoryLoadout');
-  const editButton = find('editLoadout');
-  const deleteButton = find('deleteLoadout');
-  const applyButton = find('applyLoadout');
+  const applyBar = document.querySelector('#loadoutApplyBar');
+  const activeName = document.querySelector('#activeLoadoutName');
+  const selectionCount = document.querySelector('#loadoutSelectionCount');
+  const applyButton = document.querySelector('#applyLoadout');
   const appliedStatus = document.querySelector('#loadoutApplied');
+  const openButton = document.querySelector('#openLoadouts');
   let loadouts = [];
   let editingIndex = -1;
+  let activeLoadout = null;
   const draftCost = find('loadoutDraftCost');
   const grid = createUpgradeGrid(find('loadoutLevels'), () => {
     draftCost.textContent = costSummary(grid.getLevels());
   });
 
-  function refreshLibrary() {
-    const loadout = loadouts[picker.selectedIndex];
-    const count = getSelected().length;
-    const description = find('loadoutDescription');
-    description.textContent = loadout?.description ?? '';
-    description.hidden = !description.textContent;
-    find('loadoutCost').textContent = loadout ? costSummary(loadout.upgrades) : '';
-    find('loadoutTarget').textContent = count === 0
-      ? 'Select territories on the claim to apply a loadout.'
-      : `Applying replaces all upgrade levels on ${count} selected ${count === 1 ? 'territory' : 'territories'}.`;
-    copyButton.disabled = count !== 1;
-    editButton.disabled = deleteButton.disabled = !loadout;
-    applyButton.disabled = !loadout || count === 0;
+  function updateSelection(count) {
+    if (!activeLoadout) return;
+    selectionCount.textContent = count
+      ? `${count} ${count === 1 ? 'territory' : 'territories'} selected`
+      : 'Select territories on your claim.';
+    applyButton.disabled = count === 0;
+  }
+
+  function cancel() {
+    activeLoadout = null;
+    applyBar.hidden = true;
+  }
+
+  function useLoadout(loadout) {
+    activeLoadout = loadout;
+    activeName.textContent = loadout.name;
+    dialog.close();
+    startPicking();
+    applyBar.hidden = false;
+    document.querySelector('#cancelLoadoutApply').focus();
+  }
+
+  function deleteLoadout(index) {
+    const {name: title} = loadouts[index];
+    if (!confirm(`Delete “${title}”?`)) return;
+    const next = [...loadouts];
+    next[index] = null;
+    if (saveLibrary(next)) {
+      showLibrary(index);
+      status.textContent = `Deleted “${title}”.`;
+    }
+  }
+
+  function createSlot(index) {
+    const loadout = loadouts[index];
+    const slot = document.createElement('li');
+    const paper = document.createElement('button');
+    paper.type = 'button';
+    paper.className = 'loadout-paper';
+    const icon = document.createElement('span');
+    icon.className = loadout ? 'paper-icon' : 'empty-paper';
+    icon.setAttribute('aria-hidden', 'true');
+    paper.append(icon);
+    slot.append(paper);
+
+    if (!loadout) {
+      paper.setAttribute('aria-label', `Create loadout in slot ${index + 1}`);
+      paper.title = 'New loadout';
+      paper.addEventListener('click', () => openEditor(index));
+      return slot;
+    }
+
+    const title = document.createElement('span');
+    title.className = 'loadout-paper-name';
+    title.textContent = loadout.name;
+    paper.append(title);
+    paper.setAttribute('aria-label', `Use ${loadout.name}`);
+    paper.title = [loadout.name, loadout.description, costSummary(loadout.upgrades)].filter(Boolean).join('\n');
+    paper.addEventListener('click', () => useLoadout(loadout));
+    paper.addEventListener('contextmenu', event => {
+      event.preventDefault();
+      openEditor(index, loadout);
+    });
+    paper.addEventListener('keydown', event => {
+      if (event.key !== 'Enter' || !event.shiftKey) return;
+      event.preventDefault();
+      openEditor(index, loadout);
+    });
+
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'delete-loadout';
+    remove.textContent = '×';
+    remove.title = `Delete ${loadout.name}`;
+    remove.setAttribute('aria-label', remove.title);
+    remove.addEventListener('click', () => deleteLoadout(index));
+    slot.append(remove);
+    return slot;
   }
 
   function showLibrary(index) {
     editor.hidden = true;
     library.hidden = false;
-    const options = loadouts.map(loadout => new Option(loadout.name));
-    picker.replaceChildren(...(options.length ? options : [new Option('No saved loadouts')]));
-    picker.disabled = options.length === 0;
-    picker.selectedIndex = Math.max(0, index);
-    refreshLibrary();
+    slots.replaceChildren(...Array.from({length: slotCount}, (_, position) => createSlot(position)));
+    if (index !== undefined) slots.children[index].firstElementChild.focus();
   }
 
   function openEditor(index, loadout = {}) {
@@ -66,6 +132,7 @@ export function initLoadouts(getSelected, applyUpgrades) {
     status.textContent = '';
     library.hidden = true;
     editor.hidden = false;
+    copyButton.hidden = Boolean(loadout.name) || getSelected().length !== 1;
     draftCost.textContent = costSummary(grid.getLevels());
     name.focus();
   }
@@ -82,41 +149,41 @@ export function initLoadouts(getSelected, applyUpgrades) {
     return true;
   }
 
-  document.querySelector('#openLoadouts').addEventListener('click', () => {
+  openButton.addEventListener('click', () => {
+    cancel();
     status.textContent = '';
     appliedStatus.textContent = '';
     try {
       const saved = JSON.parse(localStorage.getItem(storageKey) ?? '[]');
-      loadouts = saved.filter(loadout => typeof loadout?.name === 'string' && loadout.name.trim()).map(loadout => ({
+      loadouts = saved.map(loadout => typeof loadout?.name === 'string' && loadout.name.trim() ? ({
         name: loadout.name,
         description: typeof loadout.description === 'string' ? loadout.description : '',
         upgrades: Object.fromEntries(upgrades.map(([key, upgrade]) => {
           const level = loadout.upgrades?.[key];
           return [key, Number.isInteger(level) && level >= 0 && level < upgrade.effects.length ? level : 0];
         })),
-      }));
+      }) : null);
     } catch (error) {
       loadouts = [];
       status.textContent = 'Saved loadouts could not be read.';
       console.error(error);
     }
-    showLibrary(0);
+    showLibrary();
     dialog.showModal();
-    if (picker.disabled) find('newLoadout').focus();
+    slots.firstElementChild.firstElementChild.focus();
   });
 
-  picker.addEventListener('change', refreshLibrary);
   find('closeLoadouts').addEventListener('click', () => dialog.close());
-  find('newLoadout').addEventListener('click', () => openEditor(-1));
   copyButton.addEventListener('click', () => {
     const [territory] = getSelected();
-    openEditor(-1, {name: territory.name, upgrades: territory.upgrades});
+    if (!territory) return;
+    if (!name.value.trim()) name.value = territory.name;
+    grid.setLevels(territory.upgrades);
+    draftCost.textContent = costSummary(grid.getLevels());
   });
-  editButton.addEventListener('click', () => openEditor(picker.selectedIndex, loadouts[picker.selectedIndex]));
   find('cancelLoadoutEdit').addEventListener('click', () => {
     status.textContent = '';
-    showLibrary(picker.selectedIndex);
-    (picker.disabled ? find('newLoadout') : picker).focus();
+    showLibrary(editingIndex);
   });
   name.addEventListener('input', () => name.setCustomValidity(''));
   editor.addEventListener('submit', event => {
@@ -128,32 +195,25 @@ export function initLoadouts(getSelected, applyUpgrades) {
       return;
     }
     const next = [...loadouts];
-    const index = editingIndex < 0 ? next.length : editingIndex;
-    next[index] = {name: title, description: notes.value.trim(), upgrades: grid.getLevels()};
+    next[editingIndex] = {name: title, description: notes.value.trim(), upgrades: grid.getLevels()};
     if (saveLibrary(next)) {
-      showLibrary(index);
+      showLibrary(editingIndex);
       status.textContent = `Saved “${title}”.`;
-      picker.focus();
     }
   });
 
-  deleteButton.addEventListener('click', () => {
-    const index = picker.selectedIndex;
-    const {name: title} = loadouts[index];
-    if (!confirm(`Delete “${title}”?`)) return;
-    if (saveLibrary(loadouts.filter((_, position) => position !== index))) {
-      showLibrary(Math.min(index, loadouts.length - 1));
-      status.textContent = `Deleted “${title}”.`;
-      (picker.disabled ? find('newLoadout') : picker).focus();
-    }
+  document.querySelector('#cancelLoadoutApply').addEventListener('click', () => {
+    cancel();
+    openButton.focus();
   });
-
   applyButton.addEventListener('click', () => {
-    const loadout = loadouts[picker.selectedIndex];
+    const loadout = activeLoadout;
     const targets = getSelected();
     if (!loadout || !targets.length) return;
     applyUpgrades(targets, loadout.upgrades);
-    dialog.close();
+    cancel();
     appliedStatus.textContent = `Applied “${loadout.name}” to ${targets.length} ${targets.length === 1 ? 'territory' : 'territories'}.`;
+    openButton.focus();
   });
+  return {updateSelection, cancel, isActive: () => activeLoadout !== null};
 }

@@ -3,10 +3,10 @@ import claimPresets from '../data/claim-presets.json?v=sky-variants' with {type:
 import upgradeData from '../data/upgrades.json' with {type: 'json'};
 import {baseTreasuryFor, Territory} from './territory.js?v=loadouts';
 import * as tooltips from './tooltips.js';
-import * as map from './map.js';
+import * as map from './map.js?v=loadout-slots';
 import {encodeSharedSetup, decodeSharedSetup, validateSharedSetup} from './share.js?v=2';
 import {createFfaView} from './ffa.js';
-import {initLoadouts} from './loadouts.js';
+import {initLoadouts} from './loadouts.js?v=slots';
 import {createUpgradeGrid} from './upgrade-grid.js';
 
 const LEGACY_SHARE_URL = 'https://script.google.com/macros/s/AKfycbxChZAQ2rNlbmSXK2JONfbWGLN_F97T7VWs9rSgHnozfHQOb2SUrM1qxzj7iSHuIST_/exec';
@@ -63,6 +63,24 @@ let searchMatches = null;
 territorySearch.addEventListener('input', updateTerritorySearch);
 territorySearch.addEventListener('dblclick', changeSearchMode);
 searchModeButton.addEventListener('click', changeSearchMode);
+
+const loadoutSelection = initLoadouts({
+  getSelected,
+  startPicking: () => {
+    clearSelection();
+    setView('map');
+  },
+  applyUpgrades: (targets, upgrades) => {
+    for (const territory of targets) {
+      Object.assign(territory.upgrades, upgrades);
+      territory.update();
+      tooltips.updateTerritory(territory);
+    }
+    tooltips.sortTerritories();
+    updateTotal();
+    updateLocalStorage();
+  },
+});
 
 loadSavedData();
 
@@ -306,17 +324,6 @@ const territoryUpgradeGrid = createUpgradeGrid(document.querySelector('#territor
 });
 
 document.querySelector('#editTerrs').addEventListener('click', editTerritories);
-
-initLoadouts(getSelected, (targets, upgrades) => {
-  for (const territory of targets) {
-    Object.assign(territory.upgrades, upgrades);
-    territory.update();
-    tooltips.updateTerritory(territory);
-  }
-  tooltips.sortTerritories();
-  updateTotal();
-  updateLocalStorage();
-});
 
 function createModal(modalWrapperTag, callbackOnClose = () => void 0) {
   const modal = document.querySelector(modalWrapperTag);
@@ -571,6 +578,7 @@ function renderSelection() {
   }
   map.refresh();
   const amount = selection.size;
+  loadoutSelection.updateSelection(amount);
   for (const element of document.querySelectorAll('[data-value=selection]')) {
     element.innerText = amount > 0 ? `(${amount})` : '';
   }
@@ -799,6 +807,7 @@ const mapCallbacks = {
   getTerritory: territoryName => territories[territoryName],
   matchesTerritorySearch,
   isSelected: territoryName => selection.has(territoryName),
+  isApplyingLoadout: loadoutSelection.isActive,
   getHq: () => hq,
   getHqDistance: territoryName => hq === null ? null : hqDistances[territoryName] ?? 'Not connected',
   onToggleSelect: toggleSelected,
@@ -807,6 +816,7 @@ const mapCallbacks = {
 };
 
 function setView(view) {
+  if (view !== 'map') loadoutSelection.cancel();
   document.body.classList.toggle('map-mode', view === 'map');
   document.body.classList.toggle('ffa-mode', view === 'ffa');
   const viewButtons = {cards: '#viewCards', map: '#viewMap', ffa: '#viewFfa'};

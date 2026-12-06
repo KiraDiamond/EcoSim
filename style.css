@@ -516,7 +516,6 @@ main {
 #confirmClaimPreset:not(:disabled),
 #copyShare:not(:disabled),
 #loadSharedSetup,
-#applyLoadout:not(:disabled),
 #saveLoadout {
   background-color: #34584b;
   color: white;
@@ -533,7 +532,6 @@ main {
 }
 
 #loadouts input,
-#loadouts select,
 #loadouts textarea {
   background-color: #fff5db;
   border: 1px solid #5c4c34;
@@ -555,10 +553,94 @@ main {
   overflow-wrap: anywhere;
 }
 
-.loadout-actions {
+#loadoutSlots {
+  background-color: #c4ab79;
+  border: 1px solid #5c4c34;
+  border-radius: 6px;
+  display: grid;
+  gap: clamp(3px, 1vw, 8px);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  list-style: none;
+  padding: clamp(4px, 1vw, 8px);
+}
+
+#loadoutSlots li {
+  aspect-ratio: 1;
+  min-width: 0;
+  position: relative;
+}
+
+#loadoutSlots .loadout-paper {
+  align-items: center;
+  background-color: #b69a6d;
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  flex-direction: column;
+  gap: 3px;
+  height: 100%;
+  justify-content: center;
+  padding: 3px;
+  width: 100%;
+}
+
+#loadoutSlots .loadout-paper:hover {
+  background-color: #dfc99f;
+}
+
+.paper-icon {
+  background: linear-gradient(#a59479 0 0) 32% 45% / 55% 1px,
+    linear-gradient(#a59479 0 0) 32% 62% / 55% 1px,
+    linear-gradient(#a59479 0 0) 28% 79% / 42% 1px,
+    linear-gradient(225deg, #aa9270 0 17%, #fff4cb 17%);
+  background-repeat: no-repeat;
+  box-shadow: inset 0 0 0 1px #685437;
+  clip-path: polygon(0 0, 69% 0, 100% 26%, 100% 100%, 0 100%);
+  display: block;
+  height: 52%;
+  transform: rotate(-10deg);
+  width: 38%;
+}
+
+.empty-paper {
+  border: 1px dashed #5c4c34;
+  border-radius: 3px;
+  display: block;
+  height: 45%;
+  width: 36%;
+}
+
+.loadout-paper-name {
+  font-size: clamp(0.56rem, 1.3vw, 0.8rem);
+  line-height: 1;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#loadoutSlots .delete-loadout {
+  background-color: #f1d8b2;
+  display: grid;
+  font-size: 0.95rem;
+  height: 1.25rem;
+  line-height: 1;
+  padding: 0;
+  place-items: center;
+  position: absolute;
+  right: 1px;
+  top: 1px;
+  width: 1.25rem;
+}
+
+#loadoutSlots .delete-loadout:hover {
+  background-color: #781f1f;
+  color: white;
+}
+
+@media (max-width: 450px) {
+  #loadoutSlots .delete-loadout {
+    height: 1rem;
+    width: 1rem;
+  }
 }
 
 #loadoutLevels {
@@ -899,6 +981,54 @@ body.map-mode #cards .total.collapsed h4::after {
 
 body.map-mode #cards .total.collapsed > :not(h4) {
   display: none;
+}
+
+#loadoutApplyBar {
+  align-items: center;
+  background-color: #f2e2c1;
+  border: 1px solid #5c4c34;
+  border-radius: 6px;
+  bottom: clamp(56px, 9vh, 86px);
+  box-shadow: 0 2px 8px #0007;
+  box-sizing: border-box;
+  color: #1d1905;
+  display: flex;
+  gap: 8px;
+  left: 50%;
+  max-width: calc(100% - 20px);
+  padding: 8px 10px;
+  position: absolute;
+  transform: translateX(-50%);
+  width: max-content;
+  z-index: 1;
+}
+
+#loadoutApplyBar strong,
+#loadoutApplyBar small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+#loadoutApplyBar button {
+  background-color: #fffacd;
+  border: 1px solid #5c4c34;
+  border-radius: 5px;
+  color: inherit;
+  cursor: pointer;
+  flex: none;
+  font: 700 1.25rem / 1 sans-serif;
+  height: 2.25rem;
+  width: 2.25rem;
+}
+
+#loadoutApplyBar #applyLoadout {
+  background-color: #34584b;
+  color: white;
+}
+
+#loadoutApplyBar #applyLoadout:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
 }
 
 #map .map-image {
