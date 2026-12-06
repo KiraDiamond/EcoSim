@@ -1,11 +1,13 @@
 import territoryData from '../data/territories.json' with {type: 'json'};
 import claimPresets from '../data/claim-presets.json?v=sky-variants' with {type: 'json'};
 import upgradeData from '../data/upgrades.json' with {type: 'json'};
-import {baseTreasuryFor, Territory} from './territory.js';
+import {baseTreasuryFor, Territory} from './territory.js?v=loadouts';
 import * as tooltips from './tooltips.js';
 import * as map from './map.js';
 import {encodeSharedSetup, decodeSharedSetup, validateSharedSetup} from './share.js?v=2';
 import {createFfaView} from './ffa.js';
+import {initLoadouts} from './loadouts.js';
+import {createUpgradeGrid} from './upgrade-grid.js';
 
 const LEGACY_SHARE_URL = 'https://script.google.com/macros/s/AKfycbxChZAQ2rNlbmSXK2JONfbWGLN_F97T7VWs9rSgHnozfHQOb2SUrM1qxzj7iSHuIST_/exec';
 
@@ -291,41 +293,30 @@ function editTerritory(territoryName) {
 
 function editTerritories() {
   const selectedTerritories = getSelected();
-  const upgradeSpans = document.querySelectorAll('.modal .upgrades li > span');
-  const upgradeTooltips = document.querySelectorAll('.modal .upgrades .tooltip');
-  for (const [index, upgrade] of Object.keys(upgradeData).entries()) {
-    const level = Math.min(...selectedTerritories.map(territory => territory.upgrades[upgrade]));
-    upgradeSpans[index].innerText = level;
-    tooltips.updateUpgrade(upgradeTooltips[index], upgrade, level);
-  }
+  territoryUpgradeGrid.setLevels(Object.fromEntries(Object.keys(upgradeData).map(upgrade =>
+    [upgrade, Math.min(...selectedTerritories.map(territory => territory.upgrades[upgrade]))])));
   openEditModal();
 }
 
+const territoryUpgradeGrid = createUpgradeGrid(document.querySelector('#territoryUpgradeLevels'), (upgrade, level) => {
+  for (const territory of getSelected()) {
+    territory.upgrades[upgrade] = level;
+    territory.update();
+  }
+});
+
 document.querySelector('#editTerrs').addEventListener('click', editTerritories);
 
-for (const item of document.querySelectorAll('.modal .upgrades li')) {
-  const tooltip = document.createElement('div');
-  tooltip.className = 'tooltip';
-  item.appendChild(tooltip);
-  item.addEventListener('contextmenu', event => event.preventDefault());
-  item.addEventListener('mousedown', event => {
-    const [image, span] = event.currentTarget.childNodes;
-    const upgrade = Object.keys(upgradeData).find(key => upgradeData[key]['name'] === image.alt);
-    const step = event.shiftKey ? 3 : 1;
-    let upgradeValue = +span.innerText;
-    if (event.button === 0) {
-      upgradeValue = Math.min(upgradeValue + step, upgradeData[upgrade]['effects'].length - 1);
-    } else if (event.button === 2) {
-      upgradeValue = Math.max(upgradeValue - step, 0);
-    }
-    span.innerText = upgradeValue;
-    tooltips.updateUpgrade(item.querySelector('.tooltip'), upgrade, upgradeValue);
-    for (const territory of getSelected()) {
-      territory.upgrades[upgrade] = upgradeValue;
-      territory.update();
-    }
-  });
-}
+initLoadouts(getSelected, (targets, upgrades) => {
+  for (const territory of targets) {
+    Object.assign(territory.upgrades, upgrades);
+    territory.update();
+    tooltips.updateTerritory(territory);
+  }
+  tooltips.sortTerritories();
+  updateTotal();
+  updateLocalStorage();
+});
 
 function createModal(modalWrapperTag, callbackOnClose = () => void 0) {
   const modal = document.querySelector(modalWrapperTag);

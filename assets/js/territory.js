@@ -1,5 +1,15 @@
 import upgradeData from '../data/upgrades.json' with {type: 'json'};
 
+export function upgradeCostFor(upgrades, resource) {
+  let cost = 0;
+  for (const [key, upgrade] of Object.entries(upgradeData)) {
+    if (upgrade.resource === resource) {
+      cost += upgrade.costs[upgrades[key] ?? 0];
+    }
+  }
+  return cost;
+}
+
 export function baseTreasuryFor(acquired) {
   const hoursHeld = acquired === null ? 0 : (new Date() - new Date(acquired)) / 3600000;
   if (hoursHeld >= 24 * 12) {
@@ -57,10 +67,7 @@ export class Territory {
 
   updateCosts() {
     for (const resource of Object.keys(this.resources)) {
-      this.costs[resource] = Object.entries(upgradeData)
-          .filter(([, upgrade]) => upgrade['resource'] === resource)
-          .map(([name, upgrade]) => upgrade.costs[this.upgrades[name]])
-          .reduce((sum, cost) => sum + cost, 0);
+      this.costs[resource] = upgradeCostFor(this.upgrades, resource);
     }
   }
 

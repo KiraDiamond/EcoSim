@@ -515,9 +515,87 @@ main {
 
 #confirmClaimPreset:not(:disabled),
 #copyShare:not(:disabled),
-#loadSharedSetup {
+#loadSharedSetup,
+#applyLoadout:not(:disabled),
+#saveLoadout {
   background-color: #34584b;
   color: white;
+}
+
+#loadouts {
+  background-color: #c8ae87;
+  text-align: left;
+  width: min(42rem, calc(100% - 24px));
+}
+
+#loadouts label {
+  display: block;
+}
+
+#loadouts input,
+#loadouts select,
+#loadouts textarea {
+  background-color: #fff5db;
+  border: 1px solid #5c4c34;
+  border-radius: 5px;
+  box-sizing: border-box;
+  color: inherit;
+  font: inherit;
+  margin-block: 4px 10px;
+  padding: 5px 8px;
+  width: 100%;
+}
+
+#loadouts textarea {
+  resize: vertical;
+}
+
+#loadouts p {
+  margin-block: 8px;
+  overflow-wrap: anywhere;
+}
+
+.loadout-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+#loadoutLevels {
+  margin-top: 6px;
+}
+
+#loadoutLevels .upgrades {
+  display: inline-block;
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+#loadoutLevels .upgrades ul {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+#loadoutLevels .upgrades .tooltip {
+  box-sizing: border-box;
+  left: 0;
+  margin-left: 0;
+  top: 100%;
+  width: min(230px, 44vw);
+}
+
+#loadoutLevels li:nth-child(n+3) .tooltip {
+  left: auto;
+  right: 0;
+}
+
+#loadoutStatus:empty {
+  display: none;
+}
+
+#loadoutApplied {
+  color: #fffacd;
+  overflow-wrap: anywhere;
 }
 
 #claimPresets button:disabled,
@@ -593,7 +671,8 @@ main {
   width: 48px;
 }
 
-.modal .upgrades li:hover {
+.modal .upgrades li:hover,
+.modal .upgrades li:focus-visible {
   background-color: #e2d5bc;
 }
 
@@ -608,9 +687,15 @@ main {
   z-index: 1;
 }
 
-.modal .upgrades li:hover .tooltip {
+.modal .upgrades li:hover .tooltip,
+.modal .upgrades li:focus-visible .tooltip {
   opacity: 0.95;
   visibility: visible;
+}
+
+.modal .upgrades li:focus-visible {
+  outline: 2px solid #1d1905;
+  outline-offset: 2px;
 }
 
 .modal .upgrades li > span {
